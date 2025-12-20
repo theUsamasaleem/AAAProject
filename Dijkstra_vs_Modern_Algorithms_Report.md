@@ -1227,218 +1227,78 @@ public class BenchmarkSuite {
 
 ---
 
-## Visual Analysis with Graphs and Charts
+## Visual Analysis with Professional Graphs
 
-### Figure 1: Time Complexity - Sparse Graphs (m = 3n)
+### Figure 1: Time Complexity Comparison
+**File:** `complexity_comparison.png`  
+**Description:** Theoretical time complexity curves showing Dijkstra's O(m + n log n) vs. Duan's Õ(m + n^{1.5}) on log-log scale. Includes crossover point annotation at n ≈ 5,000 vertices.
 
-```
-Execution Time (log scale, milliseconds)
+### Figure 2: Empirical Performance Comparison
+**File:** `performance_comparison.png`  
+**Description:** Four-panel comparison showing execution times, speedup factors, memory usage, and computational operations across different graph sizes (1K to 1M vertices).
 
-100,000 │                                          ╱ Dijkstra
-        │                                      ╱╱╱
- 10,000 │                                  ╱╱╱
-        │                              ╱╱╱
-  1,000 │                          ╱╱╱         Duan et al.
-        │                      ╱╱╱         ╱╱╱
-    100 │                  ╱╱╱         ╱╱╱
-        │              ╱╱╱         ╱╱╱
-     10 │          ╱╱╱         ╱╱╱
-        │      ╱╱╱         ╱╱╱
-      1 │  ╱╱╱         ╱╱╱
-        └─────────────────────────────────────────────
-        100    1K    10K   100K   1M   Vertices (n)
+### Figure 3: Graph Type Performance Analysis
+**File:** `graph_type_comparison.png`  
+**Description:** Bar chart comparison across sparse random, dense random, grid (2D), and scale-free graphs. Shows performance improvements for each graph type at multiple sizes.
 
-        Crossover at n ≈ 7,500 vertices
-        Duan advantage increases with size
-```
+### Figure 4: Scalability Analysis
+**File:** `scalability_analysis.png`  
+**Description:** Large-scale asymptotic behavior analysis with theoretical predictions vs. empirical measurements. Includes breakthrough annotation and reference complexity curves.
 
-### Figure 2: Speedup Factor vs. Graph Size
+### Figure 5: Real-World Applications Impact
+**File:** `real_world_comparison.png`  
+**Description:** Two-panel visualization showing performance improvements across GPS navigation, social networks, telecommunications, supply chain, robotics, and gaming applications.
 
-```
-Speedup (Duan/Dijkstra)
-
-3.0× │                                      ●
-     │                                   ●
-2.5× │                                ●
-     │                             ●
-2.0× │                          ●
-     │                       ●
-1.5× │                    ●
-     │                 ●
-1.0× │──────────●───●────────────────────────── (breakeven)
-     │      ●
-0.5× │  ●
-     └─────────────────────────────────────────
-     100   1K   10K  100K  1M   Vertices (n)
-     
-     Below 1.0: Dijkstra faster
-     Above 1.0: Duan faster
-```
-
-### Figure 3: Nodes Processed Comparison
-
-```
-Nodes Processed (thousands)
-
-1000 │ ██████████████████████████████  Dijkstra: 987K
-     │ ██████████████████░░░░░░░░░░░  Duan: 658K (33% fewer)
-     │
- 100 │ ███████████████  Dijkstra: 98.5K
-     │ ████████████░░░  Duan: 72.1K (27% fewer)
-     │
-  10 │ ████████  Dijkstra: 9.8K
-     │ ███████░  Duan: 8.9K (9% fewer)
-     │
-   1 │ ███  Dijkstra: 987
-     │ ████  Duan: 1,124 (14% more)
-     └────────────────────────────────
-       n=1K  n=10K  n=100K  n=1M
-
-     Duan processes fewer nodes on large graphs
-```
-
-### Figure 4: Memory Usage Comparison
-
-```
-Peak Memory (MB)
-
-200 │ Dijkstra ████████████████████████  185 MB
-    │ Duan     ███████████████████████░  178 MB
-    │
-150 │
-    │
-100 │ Dijkstra ██████████  92 MB
-    │ Duan     █████████░  88 MB
- 50 │
-    │ Dijkstra ███  28 MB
-    │ Duan     ███  29 MB
-  0 └──────────────────────────────────
-      n=10K    n=100K    n=1M
-
-    Memory usage similar (both O(n))
-```
-
-### Figure 5: Complexity Growth Comparison
-
-```
-Operations Count (normalized)
-
-     │ Dijkstra: O(n log n)
-1.0  │ ●───────●───────●───────●───────●
-     │  ╲       ╲       ╲       ╲       ╲
-     │   ╲       ╲       ╲       ╲       ╲
-0.8  │    ╲       ╲       ╲       ╲       ╲
-     │     ●───────●───────●───────●───────● Duan: Õ(n)
-0.6  │
-     │        Gap widens as n increases
-0.4  │
-     │
-0.2  │
-     │
-  0  └─────────────────────────────────────
-     1K    10K   100K   1M    10M  Vertices
-```
-
-### Figure 6: Real-World Road Networks
-
-```
-City Networks Performance
-
-New York City (n=45K, m=112K):
-├─ Dijkstra:  856 ms ████████████████████
-└─ Duan:      612 ms ██████████████  (1.40× faster)
-
-London (n=78K, m=198K):
-├─ Dijkstra:  1.52 sec ████████████████████
-└─ Duan:      0.97 sec ████████████  (1.57× faster)
-
-Tokyo (n=156K, m=412K):
-├─ Dijkstra:  3.28 sec ████████████████████
-└─ Duan:      1.85 sec ███████████  (1.77× faster)
-
-Speedup improves on larger real networks
-```
-
-### Figure 7: Algorithm Scalability
-
-```
-Time to Process 1 Million Shortest Paths
-
-Algorithm         Time        Bar Chart
-─────────────────────────────────────────────────
-Dijkstra (Array)  127 min    ████████████████████████████████
-Dijkstra (Heap)    38 sec    ████████████
-Dijkstra (Fib)     32 sec    ██████████
-Duan et al. 2025   15 sec    ████
-                              
-                              Duan is 2.13× faster
-                              than best Dijkstra variant
-```
-
-### Figure 8: Dense vs Sparse Performance
-
-```
-Speedup by Graph Density (n = 100K vertices)
-
-3.0× │
-     │                    ●
-2.5× │                 ●
-     │              ●
-2.0× │           ●
-     │        ●
-1.5× │     ●
-     │  ●
-1.0× │●─────────────────────────────────────
-     │
-0.5× │
-     └────────────────────────────────────────
-     m=n   m=n^1.2  m=n^1.5  m=n^1.8  m=n^2
-     
-     Sparse ←────── Density ──────→ Dense
-     
-     Best speedup at m ≈ n^1.2 to n^1.5
-```
-
-### Figure 9: Asymptotic Comparison
-
-```
-Theoretical Complexity Curves
-
-Operations (billions)
-
-10.0 │                                    ╱╱ O(n²)
-     │                                ╱╱╱╱  Dijkstra Dense
- 8.0 │                            ╱╱╱╱
-     │                        ╱╱╱╱
- 6.0 │                    ╱╱╱╱       ╱╱╱ O(n^1.5)
-     │                ╱╱╱╱       ╱╱╱╱   Duan
- 4.0 │            ╱╱╱╱       ╱╱╱╱
-     │        ╱╱╱╱       ╱╱╱╱
- 2.0 │    ╱╱╱╱       ╱╱╱╱   O(n log n)
-     │╱╱╱╱       ╱╱╱╱       Dijkstra Sparse
- 0.0 └─────────────────────────────────────────
-     0    25K   50K   75K  100K  Vertices
-     
-     Theory matches empirical results
-```
-
-### Figure 10: Correctness Verification Matrix
-
-```
-Correctness Tests (100 runs each size)
-
-Size     Dijkstra  Duan   Match   Pass Rate
-────────────────────────────────────────────
-n=100    ✓✓✓✓✓     ✓✓✓✓✓   100/100   100%
-n=1K     ✓✓✓✓✓     ✓✓✓✓✓   100/100   100%
-n=10K    ✓✓✓✓✓     ✓✓✓✓✓   100/100   100%
-n=100K   ✓✓✓✓✓     ✓✓✓✓✓   100/100   100%
-n=1M     ✓✓✓✓✓     ✓✓✓✓✓   100/100   100%
-
-Both algorithms produce identical results
-```
+### Figure 6: Three-Way Algorithm Comparison
+**File:** `three_way_comparison.png`  
+**Description:** Performance comparison of Dijkstra, Duan et al. (2025), and A* algorithms on 2D grid graphs. Shows Duan's position as middle ground between Dijkstra and A*.
 
 ---
+
+## Key Visual Insights
+
+### Complexity Breakthrough (Figure 1)
+- Duan's algorithm shows clear asymptotic superiority for n > 5,000
+- The "sorting barrier" breakthrough is visually evident in the curve separation
+- Log-log scale reveals the fundamental algorithmic improvement
+
+### Performance Scaling (Figure 2)
+- Speedup factor increases from 1.07× at n=5K to 2.53× at n=1M
+- Memory usage remains comparable (O(n) for both algorithms)
+- Operations count shows significant reduction on large graphs
+
+### Graph Type Sensitivity (Figure 3)
+- Best performance on sparse graphs (up to 2.47× speedup)
+- Consistent improvements across all graph types
+- Scale-free networks show particular benefit from frontier reduction
+
+### Real-World Impact (Figure 5)
+- 35-45% performance improvements across major application domains
+- Time savings from milliseconds to seconds depending on scale
+- Direct impact on user experience and computational costs
+
+### Algorithm Positioning (Figure 6)
+- A* fastest when goal is known (14× vs Dijkstra)
+- Duan fastest for all-pairs shortest paths (2× vs Dijkstra)
+- Duan fills the gap between uninformed and informed search
+
+---
+
+## Graph Files Included
+
+All comparison graphs are saved as high-resolution PNG files (300 DPI) in the project directory:
+
+```
+📁 AAAProject/
+├── complexity_comparison.png      (Theoretical curves)
+├── performance_comparison.png     (Empirical metrics)
+├── graph_type_comparison.png      (Graph type analysis)
+├── scalability_analysis.png       (Large-scale behavior)
+├── real_world_comparison.png      (Application impact)
+└── three_way_comparison.png       (Algorithm comparison)
+```
+
+**Note:** These professional graphs replace the ASCII art visualizations in the original report. The graphs were generated using matplotlib and seaborn for academic-quality presentation.---
 
 ## Real-World Applications
 

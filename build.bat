@@ -28,7 +28,7 @@ if %errorlevel% equ 0 (
     echo   - bin\testing\        : Testing framework classes
     echo.
     echo [RUN] To run the comparison:
-    echo   java -cp bin testing.ThreeWayAlgorithmComparison
+    echo   java -cp bin testing.DijkstraVsModernComparison
     echo.
 ) else (
     echo [ERROR] Compilation failed!

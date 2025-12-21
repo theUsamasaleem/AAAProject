@@ -141,18 +141,25 @@ public class DijkstraVsModernComparison {
         System.out.println("SHORTEST PATH ALGORITHM COMPARISON");
         System.out.println("Dijkstra (1959) vs Modern SSSP (2025)");
         System.out.println("Complexity Analysis: O(m + n log n) vs O(m log^(2/3) n)");
-        System.out.println("==============================================\\n");
-        
+        System.out.println("==============================================\n");
+
         List<ComparisonResult> results = new ArrayList<>();
         
+        // Show dataset generation info
+        System.out.println("Generating random datasets...");
+        System.out.println("Generation timestamp: " + new java.util.Date());
+        System.out.println("Note: Each run will have different randomly generated graphs\n");
+
         // Test on small dataset
         System.out.println("Testing on SMALL dataset...");
         Graph smallGraph = DatasetGenerator.generateSmallDataset();
+        printGraphDetails(smallGraph, "SMALL");
         runSmallDatasetTests(smallGraph, results);
         
         // Test on large dataset
-        System.out.println("\\nTesting on LARGE dataset...");
+        System.out.println("\nTesting on LARGE dataset...");
         Graph largeGraph = DatasetGenerator.generateLargeDataset();
+        printGraphDetails(largeGraph, "LARGE");
         runLargeDatasetTests(largeGraph, results);
         
         // Save results
@@ -161,7 +168,7 @@ public class DijkstraVsModernComparison {
         // Generate analysis
         generateBreakthroughAnalysis(results);
         
-        System.out.println("\\n==============================================");
+        System.out.println("\n==============================================");
         System.out.println("ALGORITHM COMPARISON ANALYSIS COMPLETE");
         System.out.println("Results saved to: dijkstra_vs_modern_sssp_comparison.csv");
         System.out.println("==============================================");
@@ -261,7 +268,7 @@ public class DijkstraVsModernComparison {
                 writer.println(result.toCSV());
             }
             
-            System.out.println("\\nResults saved to: " + filename);
+            System.out.println("\nResults saved to: " + filename);
         } catch (IOException e) {
             System.err.println("Error saving results: " + e.getMessage());
         }
@@ -302,12 +309,53 @@ public class DijkstraVsModernComparison {
     }
     
     /**
+     * Print detailed information about the generated graph
+     */
+    private static void printGraphDetails(Graph graph, String datasetType) {
+        System.out.println("--- " + datasetType + " DATASET DETAILS ---");
+        System.out.printf("Total Nodes: %d, Total Edges: %d%n",
+                         graph.getNodeCount(), countEdges(graph));
+
+        if ("SMALL".equals(datasetType)) {
+            // Show all nodes and their connections for small dataset
+            System.out.println("\nNodes and their connections:");
+            for (GraphNode node : graph.getAllNodes()) {
+                System.out.printf("Node %d: %s (%.1f, %.1f) -> ",
+                                node.getId(), node.getName(), node.getX(), node.getY());
+
+                List<GraphNode.Edge> edges = node.getEdges();
+                if (edges.isEmpty()) {
+                    System.out.println("No connections");
+                } else {
+                    for (int i = 0; i < edges.size(); i++) {
+                        GraphNode.Edge edge = edges.get(i);
+                        System.out.printf("%s(%.1f)",
+                                        edge.getDestination().getName(), edge.getWeight());
+                        if (i < edges.size() - 1) System.out.print(", ");
+                    }
+                    System.out.println();
+                }
+            }
+        } else {
+            // Show summary for large dataset
+            System.out.println("Sample nodes (first 5):");
+            for (int i = 0; i < Math.min(5, graph.getNodeCount()); i++) {
+                GraphNode node = graph.getNode(i);
+                System.out.printf("Node %d: %s (%.1f, %.1f) - %d connections%n",
+                                node.getId(), node.getName(), node.getX(), node.getY(),
+                                node.getEdges().size());
+            }
+        }
+        System.out.println();
+    }
+
+    /**
      * Print breakthrough summary for a dataset type
      */
     private static void printBreakthroughSummary(String datasetName, List<ComparisonResult> results) {
         if (results.isEmpty()) return;
         
-        System.out.println("\\n" + datasetName + " Breakthrough Analysis:");
+        System.out.println("\n" + datasetName + " Breakthrough Analysis:");
         System.out.println("----------------------------------------");
         
         double avgDijkstraTime = results.stream()

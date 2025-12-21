@@ -8,7 +8,7 @@ public class DatasetGenerator {
     private Random random;
     
     public DatasetGenerator() {
-        this.random = new Random(42); // Fixed seed for reproducibility
+        this.random = new Random(); // Random seed for varied results
     }
     
     /**
@@ -66,8 +66,8 @@ public class DatasetGenerator {
      */
     public static Graph generateLargeDataset() {
         Graph graph = new Graph();
-        Random random = new Random(42);
-        
+        Random random = new Random(); // Random seed for varied results
+
         // Create nodes in a grid-like pattern with some randomization
         int gridSize = (int) Math.ceil(Math.sqrt(500));
         for (int i = 0; i < 500; i++) {

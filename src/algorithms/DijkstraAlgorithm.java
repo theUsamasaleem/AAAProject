@@ -38,16 +38,46 @@ public class DijkstraAlgorithm {
             if (path != null && !path.isEmpty()) {
                 System.out.print("Path: ");
                 for (int i = 0; i < path.size(); i++) {
-                    System.out.print(path.get(i).getName());
-                    if (i < path.size() - 1) System.out.print(" -> ");
+                    GraphNode current = path.get(i);
+                    System.out.print(current.getName() + " [ID:" + current.getId() + "]");
+                    if (i < path.size() - 1) {
+                        // Find the edge weight to the next node
+                        GraphNode next = path.get(i + 1);
+                        double edgeWeight = findEdgeWeight(current, next);
+                        System.out.printf(" --(%.2f)--> ", edgeWeight);
+                    }
                 }
                 System.out.println();
                 System.out.printf("Total Distance: %.2f%n", totalDistance);
+
+                // Show detailed edge connections
+                System.out.println("\nDetailed Path Analysis:");
+                for (int i = 0; i < path.size(); i++) {
+                    GraphNode current = path.get(i);
+                    System.out.printf("Node %d: %s (%.2f, %.2f)",
+                        current.getId(), current.getName(), current.getX(), current.getY());
+
+                    if (i < path.size() - 1) {
+                        GraphNode next = path.get(i + 1);
+                        double edgeWeight = findEdgeWeight(current, next);
+                        System.out.printf(" -> Edge to %s: weight %.2f", next.getName(), edgeWeight);
+                    }
+                    System.out.println();
+                }
             }
             System.out.printf("Execution Time: %.3f ms%n", getExecutionTimeMillis());
             System.out.println("Nodes Explored: " + nodesExplored);
             System.out.println("Memory Used: " + memoryUsedBytes + " bytes");
             System.out.println();
+        }
+
+        private double findEdgeWeight(GraphNode from, GraphNode to) {
+            for (GraphNode.Edge edge : from.getEdges()) {
+                if (edge.getDestination().equals(to)) {
+                    return edge.getWeight();
+                }
+            }
+            return 0.0; // Should not happen in a valid path
         }
     }
     

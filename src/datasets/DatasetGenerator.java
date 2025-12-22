@@ -98,13 +98,131 @@ public class DatasetGenerator {
                 }
             }
         }
-        
+
         // Ensure connectivity by adding a minimum spanning tree
         addMinimumConnectivity(graph, random);
+
+        return graph;
+    }
+
+    /**
+     * Generate a very large graph dataset (30,000+ nodes) for advanced performance testing
+     */
+    public static Graph generateVeryLargeDataset() {
+        return generateVeryLargeDataset(30000);
+    }
+
+    /**
+     * Generate a very large graph dataset with specified number of nodes
+     */
+    public static Graph generateVeryLargeDataset(int nodeCount) {
+        System.out.println("Generating very large dataset with " + nodeCount + " nodes...");
+        System.out.println("This may take a few minutes...");
+
+        Graph graph = new Graph();
+        Random random = new Random(42); // Fixed seed for reproducibility
+
+        // Create nodes in a grid-like pattern for better spatial distribution
+        int gridSize = (int) Math.ceil(Math.sqrt(nodeCount));
+        System.out.println("Creating nodes...");
+
+        for (int i = 0; i < nodeCount; i++) {
+            if (i % 5000 == 0) {
+                System.out.println("Created " + i + " nodes...");
+            }
+
+            int gridX = i % gridSize;
+            int gridY = i / gridSize;
+
+            // Add some randomization to coordinates for realistic distribution
+            double x = gridX * 5 + random.nextGaussian() * 2;
+            double y = gridY * 5 + random.nextGaussian() * 2;
+
+            graph.addNode("City_" + i, x, y);
+        }
+
+        System.out.println("Creating edges...");
+        int edgesCreated = 0;
+
+        // Create edges more efficiently for large graphs
+        for (int i = 0; i < nodeCount; i++) {
+            if (i % 2000 == 0) {
+                System.out.println("Processing node " + i + ", edges created: " + edgesCreated);
+            }
+
+            GraphNode currentNode = graph.getNode(i);
+
+            // Connect each node to a limited number of nearby nodes
+            List<Integer> candidates = new ArrayList<>();
+
+            // Add nearby nodes in grid pattern
+            int gridX = i % gridSize;
+            int gridY = i / gridSize;
+
+            // Check surrounding grid cells (3x3 neighborhood)
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dy = -2; dy <= 2; dy++) {
+                    if (dx == 0 && dy == 0) continue;
+
+                    int newX = gridX + dx;
+                    int newY = gridY + dy;
+
+                    if (newX >= 0 && newX < gridSize && newY >= 0 && newY < gridSize) {
+                        int candidateId = newY * gridSize + newX;
+                        if (candidateId < nodeCount && candidateId > i) {
+                            candidates.add(candidateId);
+                        }
+                    }
+                }
+            }
+
+            // Also add some random long-distance connections
+            for (int k = 0; k < 3; k++) {
+                int randomId = random.nextInt(nodeCount);
+                if (randomId > i) {
+                    candidates.add(randomId);
+                }
+            }
+
+            // Connect to a subset of candidates
+            Collections.shuffle(candidates, random);
+            int connectionsToMake = Math.min(8, candidates.size());
+
+            for (int j = 0; j < connectionsToMake; j++) {
+                int targetId = candidates.get(j);
+                GraphNode targetNode = graph.getNode(targetId);
+                double distance = currentNode.getHeuristicDistance(targetNode);
+
+                // Only connect if not too far and with some probability
+                if (distance < 20 || (distance < 50 && random.nextDouble() < 0.1)) {
+                    double weight = distance * (0.9 + random.nextDouble() * 0.2);
+                    graph.addBidirectionalEdge(i, targetId, weight);
+                    edgesCreated += 2; // Bidirectional
+                }
+            }
+        }
+
+        System.out.println("Ensuring connectivity...");
+        addMinimumConnectivity(graph, random);
         
+        System.out.println("Very large dataset created successfully!");
+        System.out.println("Nodes: " + graph.getNodeCount());
+        System.out.println("Total edges: " + countTotalEdges(graph));
+
         return graph;
     }
     
+    /**
+     * Count total edges in the graph
+     */
+    private static int countTotalEdges(Graph graph) {
+        int totalEdges = 0;
+        for (GraphNode node : graph.getAllNodes()) {
+            totalEdges += node.getEdges().size();
+        }
+        return totalEdges;
+    }
+
     /**
      * Ensure the large graph is connected by adding necessary edges
      */

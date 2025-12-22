@@ -162,6 +162,12 @@ public class DijkstraVsModernComparison {
         printGraphDetails(largeGraph, "LARGE");
         runLargeDatasetTests(largeGraph, results);
         
+        // Test on very large dataset (30,000+ nodes)
+        System.out.println("\nTesting on VERY LARGE dataset (30,000+ nodes)...");
+        Graph veryLargeGraph = DatasetGenerator.generateVeryLargeDataset();
+        printGraphDetails(veryLargeGraph, "VERY_LARGE");
+        runVeryLargeDatasetTests(veryLargeGraph, results);
+
         // Save results
         saveResultsToCSV(results, "dijkstra_vs_modern_sssp_comparison.csv");
         
@@ -209,6 +215,31 @@ public class DijkstraVsModernComparison {
     }
     
     /**
+     * Run tests on very large dataset (30,000+ nodes)
+     */
+    private static void runVeryLargeDatasetTests(Graph graph, List<ComparisonResult> results) {
+        System.out.println("Running comprehensive tests on very large dataset...");
+        System.out.println("This will test where Modern SSSP should show advantages...\n");
+
+        int nodeCount = graph.getNodeCount();
+
+        // Test case 1: Close nodes (within 1000 range)
+        runComparison(graph, "VERY_LARGE", 0, 999, "City_0", "City_999", results);
+
+        // Test case 2: Medium distance (10k range)
+        runComparison(graph, "VERY_LARGE", 5000, 15000, "City_5000", "City_15000", results);
+
+        // Test case 3: Far nodes (20k+ range)
+        runComparison(graph, "VERY_LARGE", 1000, 25000, "City_1000", "City_25000", results);
+
+        // Test case 4: Maximum distance traversal
+        runComparison(graph, "VERY_LARGE", 0, nodeCount-1, "City_0", "City_" + (nodeCount-1), results);
+
+        // Test case 5: Dense region traversal
+        runComparison(graph, "VERY_LARGE", 100, 10100, "City_100", "City_10100", results);
+    }
+
+    /**
      * Run a single algorithm comparison
      */
     private static void runComparison(Graph graph, String datasetType, 
@@ -226,18 +257,42 @@ public class DijkstraVsModernComparison {
         int nodeCount = graph.getNodeCount();
         int edgeCount = countEdges(graph);
         
+        System.out.println("Running comparison: " + startName + " -> " + endName);
+        if (datasetType.equals("VERY_LARGE")) {
+            System.out.println("Graph size: " + nodeCount + " nodes, " + edgeCount + " edges");
+        }
+
         // Run both algorithms
         System.gc(); // Clean memory before each test
+
+        System.out.print("  Running Dijkstra's Algorithm...");
+        long dijkstraStart = System.currentTimeMillis();
         DijkstraAlgorithm.Result dijkstraResult = DijkstraAlgorithm.findShortestPath(graph, start, end);
-        
+        long dijkstraTime = System.currentTimeMillis() - dijkstraStart;
+        System.out.println(" completed in " + dijkstraTime + "ms");
+
         System.gc();
+
+        System.out.print("  Running Modern SSSP Algorithm...");
+        long modernStart = System.currentTimeMillis();
         ModernSSSPAlgorithm.Result modernResult = ModernSSSPAlgorithm.findShortestPath(graph, start, end);
-        
+        long modernTime = System.currentTimeMillis() - modernStart;
+        System.out.println(" completed in " + modernTime + "ms");
+
+        // Performance comparison summary
+        double speedupRatio = (double) modernTime / dijkstraTime;
+        System.out.printf("  Performance: Modern is %.2fx %s than Dijkstra\n\n",
+                         speedupRatio > 1 ? speedupRatio : 1/speedupRatio,
+                         speedupRatio > 1 ? "slower" : "faster");
+
         // Create comparison result
         ComparisonResult comparison = new ComparisonResult(datasetType, startName, endName, 
                                                          dijkstraResult, modernResult,
                                                          nodeCount, edgeCount);
-        comparison.printDetailedComparison();
+        if (!datasetType.equals("VERY_LARGE")) {
+            // Only print detailed results for smaller datasets to avoid overwhelming output
+            comparison.printDetailedComparison();
+        }
         results.add(comparison);
     }
     

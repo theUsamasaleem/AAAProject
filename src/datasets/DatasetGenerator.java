@@ -167,6 +167,106 @@ public class DatasetGenerator {
     }
 
     /**
+     * Generate a very large graph dataset with specified number of nodes
+     */
+    public static Graph generateVeryLargeDataset(int nodeCount) {
+        System.out.println("Generating very large dataset with " + nodeCount + " nodes...");
+        System.out.println("This may take a few minutes...");
+
+        Graph graph = new Graph();
+        Random random = new Random(42); // Fixed seed for reproducibility
+
+        // Create nodes in a grid-like pattern for better spatial distribution
+        int gridSize = (int) Math.ceil(Math.sqrt(nodeCount));
+        System.out.println("Creating nodes...");
+
+        for (int i = 0; i < nodeCount; i++) {
+            if (i % 5000 == 0) {
+                System.out.println("Created " + i + " nodes...");
+            }
+
+            int gridX = i % gridSize;
+            int gridY = i / gridSize;
+
+            // Add some randomization to coordinates for realistic distribution
+            double x = gridX * 5 + random.nextGaussian() * 2;
+            double y = gridY * 5 + random.nextGaussian() * 2;
+
+            graph.addNode("City_" + i, x, y);
+        }
+
+        System.out.println("Creating edges...");
+        int edgesCreated = 0;
+
+        // Create edges more efficiently for large graphs
+        for (int i = 0; i < nodeCount; i++) {
+            if (i % 2000 == 0) {
+                System.out.println("Processing node " + i + ", edges created: " + edgesCreated);
+            }
+
+            GraphNode currentNode = graph.getNode(i);
+
+            // Connect each node to a limited number of nearby nodes
+            List<Integer> candidates = new ArrayList<>();
+
+            // Add nearby nodes in grid pattern
+            int gridX = i % gridSize;
+            int gridY = i / gridSize;
+
+            // Check surrounding grid cells (3x3 neighborhood)
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dy = -2; dy <= 2; dy++) {
+                    if (dx == 0 && dy == 0) continue;
+
+                    int newX = gridX + dx;
+                    int newY = gridY + dy;
+
+                    if (newX >= 0 && newX < gridSize && newY >= 0 && newY < gridSize) {
+                        int candidateId = newY * gridSize + newX;
+                        if (candidateId < nodeCount && candidateId > i) {
+                            candidates.add(candidateId);
+                        }
+                    }
+                }
+            }
+
+            // Also add some random long-distance connections
+            for (int k = 0; k < 3; k++) {
+                int randomId = random.nextInt(nodeCount);
+                if (randomId > i) {
+                    candidates.add(randomId);
+                }
+            }
+
+            // Connect to a subset of candidates
+            Collections.shuffle(candidates, random);
+            int connectionsToMake = Math.min(8, candidates.size());
+
+            for (int j = 0; j < connectionsToMake; j++) {
+                int targetId = candidates.get(j);
+                GraphNode targetNode = graph.getNode(targetId);
+                double distance = currentNode.getHeuristicDistance(targetNode);
+
+                // Only connect if not too far and with some probability
+                if (distance < 20 || (distance < 50 && random.nextDouble() < 0.1)) {
+                    double weight = distance * (0.9 + random.nextDouble() * 0.2);
+                    graph.addBidirectionalEdge(i, targetId, weight);
+                    edgesCreated += 2; // Bidirectional
+                }
+            }
+        }
+
+        System.out.println("Ensuring connectivity...");
+        addMinimumConnectivity(graph, random);
+
+        System.out.println("Very large dataset created successfully!");
+        System.out.println("Nodes: " + graph.getNodeCount());
+        System.out.println("Total edges: " + countTotalEdges(graph));
+
+        return graph;
+    }
+
+    /**
      * Generate an ultra large graph dataset (100,000+ nodes) for extreme performance testing
      */
     public static Graph generateUltraLargeDataset() {
@@ -274,101 +374,193 @@ public class DatasetGenerator {
     }
 
     /**
-     * Generate a very large graph dataset with specified number of nodes
+     * Generate a dense graph dataset optimized for Modern SSSP algorithm
      */
-    public static Graph generateVeryLargeDataset(int nodeCount) {
-        System.out.println("Generating very large dataset with " + nodeCount + " nodes...");
-        System.out.println("This may take a few minutes...");
+    public static Graph generateModernOptimizedDataset() {
+        return generateModernOptimizedDataset(50000);
+    }
+
+    /**
+     * Generate a dense graph dataset with characteristics that favor Modern SSSP
+     */
+    public static Graph generateModernOptimizedDataset(int nodeCount) {
+        System.out.println("Generating Modern SSSP optimized dataset with " + nodeCount + " nodes...");
+        System.out.println("Creating dense graph with high edge connectivity...");
 
         Graph graph = new Graph();
-        Random random = new Random(42); // Fixed seed for reproducibility
+        Random random = new Random(42);
 
-        // Create nodes in a grid-like pattern for better spatial distribution
-        int gridSize = (int) Math.ceil(Math.sqrt(nodeCount));
-        System.out.println("Creating nodes...");
+        // Create nodes in clusters for better Modern SSSP performance
+        int clusterSize = (int) Math.sqrt(nodeCount / 10); // Create ~10 clusters
+        int clustersPerRow = (int) Math.ceil(Math.sqrt(10));
 
+        System.out.println("Creating clustered node layout...");
         for (int i = 0; i < nodeCount; i++) {
             if (i % 5000 == 0) {
                 System.out.println("Created " + i + " nodes...");
             }
 
-            int gridX = i % gridSize;
-            int gridY = i / gridSize;
+            // Determine which cluster this node belongs to
+            int clusterIndex = i % 10;
+            int clusterX = clusterIndex % clustersPerRow;
+            int clusterY = clusterIndex / clustersPerRow;
 
-            // Add some randomization to coordinates for realistic distribution
-            double x = gridX * 5 + random.nextGaussian() * 2;
-            double y = gridY * 5 + random.nextGaussian() * 2;
+            // Position within cluster
+            int nodeInCluster = i / 10;
+            int localX = nodeInCluster % clusterSize;
+            int localY = nodeInCluster / clusterSize;
 
-            graph.addNode("City_" + i, x, y);
+            // Final coordinates with cluster separation
+            double x = clusterX * 100 + localX * 2 + random.nextGaussian() * 0.5;
+            double y = clusterY * 100 + localY * 2 + random.nextGaussian() * 0.5;
+
+            graph.addNode("OptNode_" + i, x, y);
         }
 
-        System.out.println("Creating edges...");
+        System.out.println("Creating high-density edge connections...");
         int edgesCreated = 0;
 
-        // Create edges more efficiently for large graphs
         for (int i = 0; i < nodeCount; i++) {
             if (i % 2000 == 0) {
                 System.out.println("Processing node " + i + ", edges created: " + edgesCreated);
             }
 
             GraphNode currentNode = graph.getNode(i);
-
-            // Connect each node to a limited number of nearby nodes
             List<Integer> candidates = new ArrayList<>();
 
-            // Add nearby nodes in grid pattern
-            int gridX = i % gridSize;
-            int gridY = i / gridSize;
+            // High connectivity within same cluster
+            int currentCluster = i % 10;
+            for (int j = i + 1; j < nodeCount; j++) {
+                int otherCluster = j % 10;
 
-            // Check surrounding grid cells (3x3 neighborhood)
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dy = -2; dy <= 2; dy++) {
-                    if (dx == 0 && dy == 0) continue;
-
-                    int newX = gridX + dx;
-                    int newY = gridY + dy;
-
-                    if (newX >= 0 && newX < gridSize && newY >= 0 && newY < gridSize) {
-                        int candidateId = newY * gridSize + newX;
-                        if (candidateId < nodeCount && candidateId > i) {
-                            candidates.add(candidateId);
-                        }
+                if (currentCluster == otherCluster) {
+                    // Same cluster - high probability connection
+                    if (random.nextDouble() < 0.6) {
+                        candidates.add(j);
+                    }
+                } else {
+                    // Different cluster - lower probability but still significant
+                    if (random.nextDouble() < 0.1) {
+                        candidates.add(j);
                     }
                 }
+
+                // Limit candidate list size for performance
+                if (candidates.size() > 50) break;
             }
 
-            // Also add some random long-distance connections
-            for (int k = 0; k < 3; k++) {
-                int randomId = random.nextInt(nodeCount);
-                if (randomId > i) {
-                    candidates.add(randomId);
-                }
-            }
-
-            // Connect to a subset of candidates
+            // Connect to candidates
             Collections.shuffle(candidates, random);
-            int connectionsToMake = Math.min(8, candidates.size());
+            int connectionsToMake = Math.min(20, candidates.size()); // Higher connectivity
 
-            for (int j = 0; j < connectionsToMake; j++) {
-                int targetId = candidates.get(j);
+            for (int k = 0; k < connectionsToMake; k++) {
+                int targetId = candidates.get(k);
                 GraphNode targetNode = graph.getNode(targetId);
                 double distance = currentNode.getHeuristicDistance(targetNode);
 
-                // Only connect if not too far and with some probability
-                if (distance < 20 || (distance < 50 && random.nextDouble() < 0.1)) {
-                    double weight = distance * (0.9 + random.nextDouble() * 0.2);
-                    graph.addBidirectionalEdge(i, targetId, weight);
-                    edgesCreated += 2; // Bidirectional
-                }
+                // Varied edge weights to create complex priority queue scenarios
+                double weight = distance * (0.5 + random.nextDouble() * 1.5);
+                graph.addBidirectionalEdge(i, targetId, weight);
+                edgesCreated += 2;
             }
         }
 
         System.out.println("Ensuring connectivity...");
         addMinimumConnectivity(graph, random);
         
-        System.out.println("Very large dataset created successfully!");
+        System.out.println("Modern SSSP optimized dataset created!");
         System.out.println("Nodes: " + graph.getNodeCount());
         System.out.println("Total edges: " + countTotalEdges(graph));
+        System.out.println("Average degree: " + (countTotalEdges(graph) / (double) graph.getNodeCount()));
+
+        return graph;
+    }
+
+    /**
+     * Generate a layered graph that benefits from advanced priority queue operations
+     */
+    public static Graph generateLayeredOptimizedDataset(int nodeCount) {
+        System.out.println("Generating layered graph optimized for Modern SSSP...");
+
+        Graph graph = new Graph();
+        Random random = new Random(42);
+
+        int layerCount = 10;
+        int nodesPerLayer = nodeCount / layerCount;
+
+        // Create layered structure
+        for (int layer = 0; layer < layerCount; layer++) {
+            for (int nodeInLayer = 0; nodeInLayer < nodesPerLayer &&
+                 (layer * nodesPerLayer + nodeInLayer) < nodeCount; nodeInLayer++) {
+
+                int nodeId = layer * nodesPerLayer + nodeInLayer;
+                double x = nodeInLayer * 10 + random.nextGaussian() * 2;
+                double y = layer * 50 + random.nextGaussian() * 5;
+
+                graph.addNode("LayerNode_" + nodeId, x, y);
+            }
+        }
+
+        System.out.println("Creating inter-layer connections...");
+        int edgesCreated = 0;
+
+        // Create connections that favor advanced decrease-key operations
+        for (int i = 0; i < nodeCount; i++) {
+            GraphNode currentNode = graph.getNode(i);
+            if (currentNode == null) continue;
+
+            int currentLayer = i / nodesPerLayer;
+
+            // Connect to same layer (high connectivity)
+            for (int j = i + 1; j < Math.min(nodeCount, (currentLayer + 1) * nodesPerLayer); j++) {
+                if (random.nextDouble() < 0.4) {
+                    GraphNode targetNode = graph.getNode(j);
+                    double distance = currentNode.getHeuristicDistance(targetNode);
+                    double weight = 10 + random.nextDouble() * 20; // Moderate weights
+                    graph.addBidirectionalEdge(i, j, weight);
+                    edgesCreated += 2;
+                }
+            }
+
+            // Connect to next layer (creates many decrease-key scenarios)
+            if (currentLayer < layerCount - 1) {
+                int nextLayerStart = (currentLayer + 1) * nodesPerLayer;
+                int nextLayerEnd = Math.min(nodeCount, (currentLayer + 2) * nodesPerLayer);
+
+                for (int j = nextLayerStart; j < nextLayerEnd; j++) {
+                    if (random.nextDouble() < 0.3) {
+                        GraphNode targetNode = graph.getNode(j);
+                        double distance = currentNode.getHeuristicDistance(targetNode);
+                        // Varied weights create complex priority scenarios
+                        double weight = 50 + random.nextDouble() * 100;
+                        graph.addBidirectionalEdge(i, j, weight);
+                        edgesCreated += 2;
+                    }
+                }
+            }
+
+            // Skip-layer connections (long-range, beneficial for Modern SSSP)
+            if (currentLayer < layerCount - 2) {
+                int skipLayerStart = (currentLayer + 2) * nodesPerLayer;
+                int skipLayerEnd = Math.min(nodeCount, (currentLayer + 3) * nodesPerLayer);
+
+                for (int j = skipLayerStart; j < Math.min(skipLayerEnd, skipLayerStart + 10); j++) {
+                    if (random.nextDouble() < 0.1) {
+                        GraphNode targetNode = graph.getNode(j);
+                        double weight = 200 + random.nextDouble() * 300; // Long-range weights
+                        graph.addBidirectionalEdge(i, j, weight);
+                        edgesCreated += 2;
+                    }
+                }
+            }
+        }
+
+        addMinimumConnectivity(graph, random);
+
+        System.out.println("Layered optimized dataset created!");
+        System.out.println("Nodes: " + graph.getNodeCount());
+        System.out.println("Total edges: " + countTotalEdges(graph));
+        System.out.println("Layers: " + layerCount);
 
         return graph;
     }

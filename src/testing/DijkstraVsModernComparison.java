@@ -150,23 +150,29 @@ public class DijkstraVsModernComparison {
         System.out.println("Generation timestamp: " + new java.util.Date());
         System.out.println("Note: Each run will have different randomly generated graphs\n");
 
-        // Test on small dataset
-        System.out.println("Testing on SMALL dataset...");
-        Graph smallGraph = DatasetGenerator.generateSmallDataset();
+        // Test on small dataset (50 nodes)
+        System.out.println("Testing on SMALL dataset (50 nodes)...");
+        Graph smallGraph = DatasetGenerator.generateSmallDataset(50);
         printGraphDetails(smallGraph, "SMALL");
         runSmallDatasetTests(smallGraph, results);
         
-        // Test on large dataset
-        System.out.println("\nTesting on LARGE dataset...");
-        Graph largeGraph = DatasetGenerator.generateLargeDataset();
+        // Test on medium dataset (500 nodes)
+        System.out.println("\nTesting on MEDIUM dataset (500 nodes)...");
+        Graph mediumGraph = DatasetGenerator.generateLargeDataset();
+        printGraphDetails(mediumGraph, "MEDIUM");
+        runMediumDatasetTests(mediumGraph, results);
+
+        // Test on large dataset (30,000 nodes)
+        System.out.println("\nTesting on LARGE dataset (30,000 nodes)...");
+        Graph largeGraph = DatasetGenerator.generateVeryLargeDataset();
         printGraphDetails(largeGraph, "LARGE");
         runLargeDatasetTests(largeGraph, results);
         
-        // Test on very large dataset (30,000+ nodes)
-        System.out.println("\nTesting on VERY LARGE dataset (30,000+ nodes)...");
-        Graph veryLargeGraph = DatasetGenerator.generateVeryLargeDataset();
-        printGraphDetails(veryLargeGraph, "VERY_LARGE");
-        runVeryLargeDatasetTests(veryLargeGraph, results);
+        // Test on ultra large dataset (100,000 nodes)
+        System.out.println("\nTesting on ULTRA LARGE dataset (100,000 nodes)...");
+        Graph ultraLargeGraph = DatasetGenerator.generateUltraLargeDataset();
+        printGraphDetails(ultraLargeGraph, "ULTRA_LARGE");
+        runUltraLargeDatasetTests(ultraLargeGraph, results);
 
         // Save results
         saveResultsToCSV(results, "dijkstra_vs_modern_sssp_comparison.csv");
@@ -181,62 +187,78 @@ public class DijkstraVsModernComparison {
     }
     
     /**
-     * Run tests on small dataset
+     * Run tests on small dataset (50 nodes)
      */
     private static void runSmallDatasetTests(Graph graph, List<ComparisonResult> results) {
         // Test case 1: Short distance
-        runComparison(graph, "SMALL", 0, 3, "CityCenter", "Hospital", results);
-        
+        runComparison(graph, "SMALL", 0, 10, "Node_0", "Node_10", results);
+
         // Test case 2: Medium distance
-        runComparison(graph, "SMALL", 1, 8, "Airport", "Factory", results);
-        
+        runComparison(graph, "SMALL", 5, 25, "Node_5", "Node_25", results);
+
         // Test case 3: Long distance
-        runComparison(graph, "SMALL", 7, 11, "Port", "Beach", results);
-        
-        // Test case 4: Cross-city route
-        runComparison(graph, "SMALL", 0, 2, "CityCenter", "University", results);
+        runComparison(graph, "SMALL", 0, 49, "Node_0", "Node_49", results);
     }
     
     /**
-     * Run tests on large dataset
+     * Run tests on medium dataset (500 nodes)
+     */
+    private static void runMediumDatasetTests(Graph graph, List<ComparisonResult> results) {
+        // Test case 1: Close nodes
+        runComparison(graph, "MEDIUM", 0, 25, "Node_0", "Node_25", results);
+
+        // Test case 2: Medium distance
+        runComparison(graph, "MEDIUM", 50, 200, "Node_50", "Node_200", results);
+
+        // Test case 3: Far nodes
+        runComparison(graph, "MEDIUM", 10, 450, "Node_10", "Node_450", results);
+
+        // Test case 4: Cross-graph traversal
+        runComparison(graph, "MEDIUM", 0, 499, "Node_0", "Node_499", results);
+    }
+    
+    /**
+     * Run tests on large dataset (30,000 nodes)
      */
     private static void runLargeDatasetTests(Graph graph, List<ComparisonResult> results) {
-        // Test case 1: Close nodes
-        runComparison(graph, "LARGE", 0, 25, "Node_0", "Node_25", results);
-        
-        // Test case 2: Medium distance
-        runComparison(graph, "LARGE", 50, 200, "Node_50", "Node_200", results);
-        
-        // Test case 3: Far nodes
-        runComparison(graph, "LARGE", 10, 450, "Node_10", "Node_450", results);
-        
-        // Test case 4: Cross-graph traversal
-        runComparison(graph, "LARGE", 0, 499, "Node_0", "Node_499", results);
-    }
-    
-    /**
-     * Run tests on very large dataset (30,000+ nodes)
-     */
-    private static void runVeryLargeDatasetTests(Graph graph, List<ComparisonResult> results) {
-        System.out.println("Running comprehensive tests on very large dataset...");
+        System.out.println("Running comprehensive tests on large dataset...");
         System.out.println("This will test where Modern SSSP should show advantages...\n");
 
         int nodeCount = graph.getNodeCount();
 
         // Test case 1: Close nodes (within 1000 range)
-        runComparison(graph, "VERY_LARGE", 0, 999, "City_0", "City_999", results);
+        runComparison(graph, "LARGE", 0, 999, "City_0", "City_999", results);
 
         // Test case 2: Medium distance (10k range)
-        runComparison(graph, "VERY_LARGE", 5000, 15000, "City_5000", "City_15000", results);
+        runComparison(graph, "LARGE", 5000, 15000, "City_5000", "City_15000", results);
 
         // Test case 3: Far nodes (20k+ range)
-        runComparison(graph, "VERY_LARGE", 1000, 25000, "City_1000", "City_25000", results);
+        runComparison(graph, "LARGE", 1000, 25000, "City_1000", "City_25000", results);
 
         // Test case 4: Maximum distance traversal
-        runComparison(graph, "VERY_LARGE", 0, nodeCount-1, "City_0", "City_" + (nodeCount-1), results);
+        runComparison(graph, "LARGE", 0, nodeCount-1, "City_0", "City_" + (nodeCount-1), results);
+    }
 
-        // Test case 5: Dense region traversal
-        runComparison(graph, "VERY_LARGE", 100, 10100, "City_100", "City_10100", results);
+    /**
+     * Run tests on ultra large dataset (100,000 nodes)
+     */
+    private static void runUltraLargeDatasetTests(Graph graph, List<ComparisonResult> results) {
+        System.out.println("Running performance tests on ultra large dataset...");
+        System.out.println("This will test the true scalability limits...\n");
+
+        int nodeCount = graph.getNodeCount();
+
+        // Test case 1: Close nodes (within 10k range)
+        runComparison(graph, "ULTRA_LARGE", 0, 5000, "City_0", "City_5000", results);
+
+        // Test case 2: Medium distance (50k range)
+        runComparison(graph, "ULTRA_LARGE", 10000, 60000, "City_10000", "City_60000", results);
+
+        // Test case 3: Far nodes (80k+ range)
+        runComparison(graph, "ULTRA_LARGE", 5000, 85000, "City_5000", "City_85000", results);
+
+        // Test case 4: Maximum distance traversal
+        runComparison(graph, "ULTRA_LARGE", 0, nodeCount-1, "City_0", "City_" + (nodeCount-1), results);
     }
 
     /**
@@ -258,7 +280,7 @@ public class DijkstraVsModernComparison {
         int edgeCount = countEdges(graph);
         
         System.out.println("Running comparison: " + startName + " -> " + endName);
-        if (datasetType.equals("VERY_LARGE")) {
+        if (datasetType.equals("LARGE") || datasetType.equals("ULTRA_LARGE")) {
             System.out.println("Graph size: " + nodeCount + " nodes, " + edgeCount + " edges");
         }
 
@@ -289,7 +311,7 @@ public class DijkstraVsModernComparison {
         ComparisonResult comparison = new ComparisonResult(datasetType, startName, endName, 
                                                          dijkstraResult, modernResult,
                                                          nodeCount, edgeCount);
-        if (!datasetType.equals("VERY_LARGE")) {
+        if (!datasetType.equals("LARGE") && !datasetType.equals("ULTRA_LARGE")) {
             // Only print detailed results for smaller datasets to avoid overwhelming output
             comparison.printDetailedComparison();
         }

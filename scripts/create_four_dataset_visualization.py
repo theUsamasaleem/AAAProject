@@ -32,6 +32,9 @@ def create_four_dataset_visualizations():
     # 4. Memory and Efficiency Analysis
     create_memory_efficiency_analysis(data)
 
+    # 5. Time Complexity Analysis (NEW)
+    create_time_complexity_analysis(data)
+
     print("All four-dataset visualizations created successfully!")
 
 def create_performance_dashboard(data):
@@ -714,6 +717,304 @@ def create_memory_efficiency_analysis(data):
     plt.close()
 
     print("✓ Memory efficiency analysis created")
+
+def create_time_complexity_analysis(data):
+    """Create comprehensive time complexity analysis"""
+
+    fig = plt.figure(figsize=(20, 16))
+    fig.suptitle('Time Complexity Analysis - Theoretical vs Practical Performance\nDijkstra O(m + n log n) vs Modern SSSP O(m log^(2/3) n)',
+                 fontsize=18, fontweight='bold', y=0.95)
+
+    # Create grid layout
+    gs = fig.add_gridspec(4, 4, hspace=0.3, wspace=0.3)
+
+    # Dataset order and stats
+    dataset_order = ['SMALL', 'MEDIUM', 'LARGE', 'ULTRA_LARGE']
+    dataset_stats = data.groupby('Dataset').agg({
+        'Nodes': 'first',
+        'Edges': 'first',
+        'DijkstraTimeMs': 'mean',
+        'ModernTimeMs': 'mean'
+    }).reset_index()
+
+    dataset_stats['Dataset'] = pd.Categorical(dataset_stats['Dataset'], categories=dataset_order, ordered=True)
+    dataset_stats = dataset_stats.sort_values('Dataset').reset_index(drop=True)
+
+    # 1. Theoretical Complexity Curves (top-left, 2x2)
+    ax1 = fig.add_subplot(gs[0:2, 0:2])
+
+    # Extended range for theoretical analysis
+    node_range = np.logspace(1.5, 6, 1000)  # 32 to 1,000,000 nodes
+
+    # Calculate theoretical complexities
+    # Assume m ≈ 4n for sparse graphs (realistic assumption)
+    edges = 4 * node_range
+
+    dijkstra_ops = edges + node_range * np.log(node_range)
+    modern_ops = edges * (np.log(node_range) ** (2/3))
+
+    # Plot theoretical curves
+    ax1.loglog(node_range, dijkstra_ops, '--', linewidth=4,
+               label='Dijkstra: O(m + n log n)', color='#2E86AB', alpha=0.9)
+    ax1.loglog(node_range, modern_ops, '-', linewidth=4,
+               label='Modern SSSP: O(m log^(2/3) n)', color='#A23B72', alpha=0.9)
+
+    # Mark crossover point
+    crossover_idx = np.where(modern_ops < dijkstra_ops)[0]
+    if len(crossover_idx) > 0:
+        crossover_n = node_range[crossover_idx[0]]
+        ax1.axvline(x=crossover_n, color='red', linestyle=':', linewidth=3, alpha=0.7)
+        ax1.text(crossover_n, ax1.get_ylim()[1] * 0.1, f'Theoretical\\nCrossover\\n~{crossover_n:,.0f} nodes',
+                ha='center', fontweight='bold', fontsize=12, color='red',
+                bbox=dict(boxstyle="round,pad=0.3", facecolor="yellow", alpha=0.8))
+
+    # Mark actual test points
+    actual_nodes = [50, 500, 30000, 100000]
+    colors = ['#F18F01', '#C73E1D', '#2E86AB', '#7209B7']
+    labels = ['SMALL', 'MEDIUM', 'LARGE', 'ULTRA_LARGE']
+
+    for i, (nodes, color, label) in enumerate(zip(actual_nodes, colors, labels)):
+        ax1.axvline(x=nodes, color=color, linestyle='--', alpha=0.8, linewidth=2)
+        y_pos = ax1.get_ylim()[1] * (0.8 - i * 0.15)
+        ax1.text(nodes, y_pos, f'{label}\\n{nodes:,}',
+                ha='center', fontweight='bold', fontsize=10, color=color,
+                bbox=dict(boxstyle="round,pad=0.2", facecolor="white", alpha=0.9, edgecolor=color))
+
+    ax1.set_xlabel('Number of Nodes (n)', fontweight='bold', fontsize=14)
+    ax1.set_ylabel('Theoretical Operations', fontweight='bold', fontsize=14)
+    ax1.set_title('Theoretical Time Complexity Comparison', fontweight='bold', fontsize=16)
+    ax1.legend(fontsize=14, loc='upper left')
+    ax1.grid(True, alpha=0.3)
+
+    # 2. Practical Performance vs Theory (top-right)
+    ax2 = fig.add_subplot(gs[0, 2:])
+
+    # Calculate theoretical operations for actual test points
+    theoretical_data = []
+    for _, row in dataset_stats.iterrows():
+        n = row['Nodes']
+        m = row['Edges']
+
+        dijkstra_theory = m + n * np.log(n)
+        modern_theory = m * (np.log(n) ** (2/3))
+
+        theoretical_data.append({
+            'Dataset': row['Dataset'],
+            'Nodes': n,
+            'DijkstraTheory': dijkstra_theory,
+            'ModernTheory': modern_theory,
+            'DijkstraPractical': row['DijkstraTimeMs'],
+            'ModernPractical': row['ModernTimeMs']
+        })
+
+    theory_df = pd.DataFrame(theoretical_data)
+
+    x = np.arange(len(theory_df))
+    width = 0.2
+
+    # Normalize theoretical values for comparison (divide by 1M)
+    ax2.bar(x - width*1.5, theory_df['DijkstraTheory'] / 1e6, width,
+           label='Dijkstra Theory (M ops)', color='lightblue', alpha=0.7, edgecolor='#2E86AB')
+    ax2.bar(x - width/2, theory_df['ModernTheory'] / 1e6, width,
+           label='Modern Theory (M ops)', color='lightcoral', alpha=0.7, edgecolor='#A23B72')
+    ax2.bar(x + width/2, theory_df['DijkstraPractical'], width,
+           label='Dijkstra Actual (ms)', color='#2E86AB', edgecolor='black')
+    ax2.bar(x + width*1.5, theory_df['ModernPractical'], width,
+           label='Modern Actual (ms)', color='#A23B72', edgecolor='black')
+
+    ax2.set_xlabel('Dataset Size', fontweight='bold', fontsize=12)
+    ax2.set_ylabel('Operations (M) / Time (ms)', fontweight='bold', fontsize=12)
+    ax2.set_title('Theoretical vs Practical Performance', fontweight='bold', fontsize=14)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([row['Dataset'] for _, row in theory_df.iterrows()], fontweight='bold')
+    ax2.legend(fontsize=10, ncol=2)
+    ax2.grid(True, alpha=0.3, axis='y')
+    ax2.set_yscale('log')
+
+    # 3. Complexity Growth Rates (middle-left)
+    ax3 = fig.add_subplot(gs[1, 2:])
+
+    # Calculate growth rates between consecutive dataset sizes
+    growth_data = []
+    for i in range(1, len(dataset_stats)):
+        prev_row = dataset_stats.iloc[i-1]
+        curr_row = dataset_stats.iloc[i]
+
+        n_ratio = curr_row['Nodes'] / prev_row['Nodes']
+        dijkstra_time_ratio = curr_row['DijkstraTimeMs'] / prev_row['DijkstraTimeMs']
+        modern_time_ratio = curr_row['ModernTimeMs'] / prev_row['ModernTimeMs']
+
+        growth_data.append({
+            'Transition': f"{prev_row['Dataset']}→{curr_row['Dataset']}",
+            'NodeRatio': n_ratio,
+            'DijkstraGrowth': dijkstra_time_ratio,
+            'ModernGrowth': modern_time_ratio
+        })
+
+    growth_df = pd.DataFrame(growth_data)
+
+    x = np.arange(len(growth_df))
+    ax3.bar(x - 0.2, growth_df['DijkstraGrowth'], 0.4,
+           label='Dijkstra Growth Rate', color='#2E86AB', alpha=0.8, edgecolor='black')
+    ax3.bar(x + 0.2, growth_df['ModernGrowth'], 0.4,
+           label='Modern SSSP Growth Rate', color='#A23B72', alpha=0.8, edgecolor='black')
+
+    # Add theoretical growth line
+    theoretical_growth = [10, 60, 3.33]  # Approximate expected ratios
+    ax3.plot(x, theoretical_growth, 'r--', linewidth=3, marker='o', markersize=8,
+            label='Expected Growth', alpha=0.8)
+
+    ax3.set_xlabel('Dataset Size Transition', fontweight='bold', fontsize=12)
+    ax3.set_ylabel('Performance Growth Factor', fontweight='bold', fontsize=12)
+    ax3.set_title('Algorithm Growth Rate Analysis', fontweight='bold', fontsize=14)
+    ax3.set_xticks(x)
+    ax3.set_xticklabels(growth_df['Transition'], fontweight='bold', rotation=45)
+    ax3.legend(fontsize=11)
+    ax3.grid(True, alpha=0.3, axis='y')
+
+    # Add growth rate values
+    for i, (dijk_growth, modern_growth) in enumerate(zip(growth_df['DijkstraGrowth'], growth_df['ModernGrowth'])):
+        ax3.text(i - 0.2, dijk_growth + 0.5, f'{dijk_growth:.1f}x',
+                ha='center', va='bottom', fontweight='bold', fontsize=10)
+        ax3.text(i + 0.2, modern_growth + 0.5, f'{modern_growth:.1f}x',
+                ha='center', va='bottom', fontweight='bold', fontsize=10)
+
+    # 4. Efficiency Metrics Table (bottom-left)
+    ax4 = fig.add_subplot(gs[2, 0:2])
+    ax4.axis('off')
+
+    # Create efficiency metrics table
+    efficiency_data = []
+    for _, row in theory_df.iterrows():
+        theoretical_speedup = row['DijkstraTheory'] / row['ModernTheory']
+        practical_slowdown = row['ModernPractical'] / row['DijkstraPractical']
+        efficiency_gap = practical_slowdown / theoretical_speedup
+
+        efficiency_data.append([
+            row['Dataset'],
+            f"{row['Nodes']:,}",
+            f"{theoretical_speedup:.2f}x",
+            f"{practical_slowdown:.2f}x",
+            f"{efficiency_gap:.2f}",
+            "Good" if efficiency_gap < 2 else "Poor" if efficiency_gap > 5 else "Fair"
+        ])
+
+    headers = ['Dataset', 'Nodes', 'Theory Speedup', 'Practical Slowdown', 'Gap Factor', 'Rating']
+
+    table = ax4.table(cellText=efficiency_data, colLabels=headers,
+                     cellLoc='center', loc='center', bbox=[0, 0.1, 1, 0.8])
+    table.auto_set_font_size(False)
+    table.set_fontsize(12)
+    table.scale(1, 2.5)
+
+    # Style the table
+    for (i, j), cell in table.get_celld().items():
+        if i == 0:  # Header row
+            cell.set_text_props(weight='bold', color='white')
+            cell.set_facecolor('#2E86AB')
+        else:
+            if j == 5:  # Rating column
+                rating = efficiency_data[i-1][5]
+                if rating == "Good":
+                    cell.set_facecolor('#D4F4DD')  # Light green
+                elif rating == "Fair":
+                    cell.set_facecolor('#FFF4E6')  # Light yellow
+                else:
+                    cell.set_facecolor('#FFE6E6')  # Light red
+            else:
+                cell.set_facecolor('#F8F8FF')
+        cell.set_edgecolor('black')
+        cell.set_linewidth(1.5)
+
+    ax4.set_title('Algorithm Efficiency Analysis', fontweight='bold', fontsize=16, pad=20)
+
+    # 5. Big-O Notation Comparison (bottom-right)
+    ax5 = fig.add_subplot(gs[2, 2:])
+
+    # Create Big-O comparison chart
+    complexity_types = ['O(n)', 'O(n log n)', 'O(m + n log n)', 'O(m log^(2/3) n)', 'O(n²)']
+    n_test = 100000
+    m_test = 400000
+
+    complexity_values = [
+        n_test,  # O(n)
+        n_test * np.log(n_test),  # O(n log n)
+        m_test + n_test * np.log(n_test),  # O(m + n log n) - Dijkstra
+        m_test * (np.log(n_test) ** (2/3)),  # O(m log^(2/3) n) - Modern
+        n_test ** 2  # O(n²)
+    ]
+
+    colors = ['green', 'blue', '#2E86AB', '#A23B72', 'red']
+    bars = ax5.barh(complexity_types, np.log10(complexity_values), color=colors, alpha=0.7, edgecolor='black')
+
+    ax5.set_xlabel('Operations (log₁₀ scale)', fontweight='bold', fontsize=12)
+    ax5.set_ylabel('Complexity Class', fontweight='bold', fontsize=12)
+    ax5.set_title(f'Big-O Comparison at n={n_test:,}, m={m_test:,}', fontweight='bold', fontsize=14)
+    ax5.grid(True, alpha=0.3, axis='x')
+
+    # Add operation count labels
+    for bar, value in zip(bars, complexity_values):
+        width = bar.get_width()
+        ax5.text(width + 0.1, bar.get_y() + bar.get_height()/2,
+                f'{value:.2e}', ha='left', va='center', fontweight='bold', fontsize=10)
+
+    # Highlight our algorithms
+    ax5.text(0.02, 0.98, 'Our Algorithms:', transform=ax5.transAxes,
+             fontweight='bold', fontsize=12, va='top',
+             bbox=dict(boxstyle="round,pad=0.3", facecolor="yellow", alpha=0.8))
+
+    # 6. Scalability Projection (bottom)
+    ax6 = fig.add_subplot(gs[3, :])
+
+    # Project performance to larger scales
+    projection_nodes = np.array([50, 500, 30000, 100000, 500000, 1000000, 5000000])
+
+    # Fit curves to actual data
+    actual_nodes = np.array([50, 500, 30000, 100000])
+    actual_dijkstra = np.array([0.794, 1.97, 59.474, 84.742])  # Average times from data
+    actual_modern = np.array([1.269, 2.41, 110.622, 151.176])
+
+    # Simple polynomial fit for projection
+    dijkstra_proj = actual_dijkstra[-1] * (projection_nodes / actual_nodes[-1]) * np.log(projection_nodes / actual_nodes[-1])
+    modern_proj = actual_modern[-1] * (projection_nodes / actual_nodes[-1]) * ((np.log(projection_nodes) / np.log(actual_nodes[-1])) ** (2/3))
+
+    ax6.loglog(projection_nodes[:4], actual_dijkstra, 'o-', linewidth=4, markersize=10,
+              label='Dijkstra (Actual)', color='#2E86AB', markeredgecolor='black', markeredgewidth=2)
+    ax6.loglog(projection_nodes[:4], actual_modern, 's-', linewidth=4, markersize=10,
+              label='Modern SSSP (Actual)', color='#A23B72', markeredgecolor='black', markeredgewidth=2)
+
+    ax6.loglog(projection_nodes[3:], dijkstra_proj[3:], 'o--', linewidth=3, markersize=8,
+              label='Dijkstra (Projected)', color='#2E86AB', alpha=0.6)
+    ax6.loglog(projection_nodes[3:], modern_proj[3:], 's--', linewidth=3, markersize=8,
+              label='Modern SSSP (Projected)', color='#A23B72', alpha=0.6)
+
+    # Mark crossover point
+    crossover_idx = np.where(modern_proj < dijkstra_proj)[0]
+    if len(crossover_idx) > 0:
+        crossover_point = projection_nodes[crossover_idx[0]]
+        ax6.axvline(x=crossover_point, color='red', linestyle=':', linewidth=3)
+        ax6.text(crossover_point, ax6.get_ylim()[1] * 0.3,
+                f'Projected\\nCrossover\\n~{crossover_point:,.0f} nodes',
+                ha='center', fontweight='bold', fontsize=12, color='red',
+                bbox=dict(boxstyle="round,pad=0.3", facecolor="yellow", alpha=0.8))
+
+    ax6.set_xlabel('Number of Nodes', fontweight='bold', fontsize=14)
+    ax6.set_ylabel('Execution Time (ms)', fontweight='bold', fontsize=14)
+    ax6.set_title('Algorithm Scalability Projection', fontweight='bold', fontsize=16)
+    ax6.legend(fontsize=12, loc='upper left')
+    ax6.grid(True, alpha=0.3)
+
+    # Add annotations for key points
+    for i, nodes in enumerate(projection_nodes[:4]):
+        ax6.annotate(f'{nodes:,}', (nodes, actual_dijkstra[i]), xytext=(5, 10),
+                    textcoords='offset points', fontsize=9, fontweight='bold')
+
+    plt.tight_layout()
+    plt.savefig('visualizations/four_dataset_analysis/time_complexity_analysis.png',
+                dpi=300, bbox_inches='tight', facecolor='white')
+    plt.close()
+
+    print("✓ Time complexity analysis created")
 
 if __name__ == "__main__":
     create_four_dataset_visualizations()

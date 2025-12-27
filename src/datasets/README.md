@@ -4,57 +4,95 @@
 
 ### Small Dataset Characteristics
 - **File**: Generated programmatically in `DatasetGenerator.java`
-- **Size**: 12 nodes, 40 edges  
-- **Type**: City network simulation
-- **Nodes**: CityCenter, Airport, University, Hospital, Mall, Station, Park, Port, Factory, Stadium, Library, Beach
-- **Edge Weights**: 6.1 to 25.3 units (realistic city distances)
-- **Connectivity**: Highly connected urban network
-- **Use Case**: Algorithm correctness testing, small-scale performance analysis
+- **Size**: 50 nodes, ~180 edges  
+- **Type**: Grid-based network with spatial distribution
+- **Nodes**: Node_0 to Node_49 with coordinate positions
+- **Edge Weights**: Variable based on Euclidean distance + randomization
+- **Connectivity**: Moderate connectivity grid pattern
+- **Use Case**: Basic algorithm testing and small-scale performance analysis
 
-### Large Dataset Characteristics  
+### Medium Dataset Characteristics
 - **File**: Generated programmatically in `DatasetGenerator.java`
-- **Size**: 500 nodes, 2,612 edges
+- **Size**: 500 nodes, ~2,680 edges
 - **Type**: Grid-based network with randomization
 - **Nodes**: Node_0 to Node_499 with coordinate positions
 - **Edge Weights**: Variable based on Euclidean distance + randomization
-- **Connectivity**: Sparse connectivity (≈5.2 edges per node average)
-- **Use Case**: Scalability testing, performance benchmarking
+- **Connectivity**: Moderate connectivity (≈5.4 edges per node average)
+- **Use Case**: Medium-scale performance benchmarking
+
+### Large Dataset Characteristics  
+- **File**: Generated programmatically in `DatasetGenerator.java`
+- **Size**: 30,000 nodes, ~425,000 edges
+- **Type**: High-density city network simulation
+- **Nodes**: City_0 to City_29999 with coordinate positions
+- **Edge Weights**: Realistic city distance simulation
+- **Connectivity**: High connectivity (≈14.2 edges per node average)
+- **Use Case**: Large-scale algorithm comparison where theoretical advantages emerge
+
+### Ultra Large Dataset Characteristics
+- **File**: Generated programmatically in `DatasetGenerator.java`
+- **Size**: 100,000 nodes, ~794,000 edges
+- **Type**: Massive metropolitan network simulation
+- **Nodes**: City_0 to City_99999 with coordinate positions
+- **Edge Weights**: Metropolitan-scale distance simulation
+- **Connectivity**: Optimized connectivity (≈7.9 edges per node average)
+- **Use Case**: Ultra-large scale performance testing and scalability limits
 
 ## Dataset Generation Strategy
 
-### Small Dataset (Realistic City Network)
+### Small Dataset (50 nodes)
 ```
-Nodes: 12 strategic locations in a city
-Edges: 40 bidirectional connections
-Strategy: Manual placement with realistic distances
-Connectivity: Multiple paths between all locations
+Nodes: 50 arranged in grid pattern with spatial randomization
+Edges: ~180 connections based on proximity and randomization
+Strategy: Grid-based algorithmic generation with connectivity guarantees
+Connectivity: Moderate connectivity ensuring graph traversability
 ```
 
-### Large Dataset (Scalability Testing)
+### Medium Dataset (500 nodes)
 ```
 Nodes: 500 arranged in grid pattern with randomization  
-Edges: 2,612 connections based on proximity
+Edges: ~2,680 connections based on proximity
 Strategy: Algorithmic generation with connectivity guarantees
 Connectivity: Ensured minimum spanning connectivity
 ```
 
+### Large Dataset (30,000 nodes)
+```
+Nodes: 30,000 in high-density city simulation
+Edges: ~425,000 connections modeling metropolitan networks
+Strategy: Clustered generation with inter-cluster connectivity
+Connectivity: High-density realistic urban network simulation
+```
+
+### Ultra Large Dataset (100,000 nodes)
+```
+Nodes: 100,000 in massive metropolitan simulation
+Edges: ~794,000 optimized connections for scalability testing
+Strategy: Optimized generation for performance testing
+Connectivity: Balanced connectivity for algorithm comparison
+```
+
 ## Data Volume Analysis
 
-| Metric | Small Dataset | Large Dataset | Scaling Factor |
-|--------|---------------|---------------|----------------|
-| Nodes | 12 | 500 | 41.7x |
-| Edges | 40 | 2,612 | 65.3x |
-| Graph Density | 0.61 | 0.02 | 0.03x |
-| Avg Degree | 6.67 | 10.45 | 1.57x |
+| Metric | Small Dataset | Medium Dataset | Large Dataset | Ultra Large Dataset | 
+|--------|---------------|----------------|---------------|---------------------|
+| Nodes | 50 | 500 | 30,000 | 100,000 |
+| Edges | ~180 | ~2,680 | ~425,000 | ~794,000 |
+| Graph Density | 0.15 | 0.01 | 0.0009 | 0.0002 |
+| Avg Degree | 7.2 | 10.7 | 28.3 | 15.9 |
+| Scaling vs Small | 1x | 10x | 600x | 2,000x |
 
 ## Dataset Usage in Testing
 
 ### Test Cases per Dataset
-- **Small Dataset**: 5 test cases with varying path lengths
-- **Large Dataset**: 5 test cases with progressive distance complexity
-- **Total Comparisons**: 10 comprehensive algorithm comparisons
+- **Small Dataset**: 3 test cases with varying path lengths
+- **Medium Dataset**: 4 test cases with progressive distance complexity
+- **Large Dataset**: 4 test cases testing scalability limits
+- **Ultra Large Dataset**: 4 test cases for extreme performance testing
+- **Total Comparisons**: 15 comprehensive algorithm comparisons
 
 ### Path Complexity Distribution
-- **Short Paths**: 1-2 hops (direct connections)
-- **Medium Paths**: 3-5 hops (neighborhood traversal)  
-- **Long Paths**: 6+ hops (cross-network traversal)
+- **Short Paths**: Direct and nearby node connections
+- **Medium Paths**: Cross-section traversal
+- **Long Paths**: Full graph traversal (corner to corner)
+- **Extreme Paths**: Maximum distance testing in ultra large datasets

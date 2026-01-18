@@ -8,8 +8,7 @@ import java.io.*;
  * by Ran Duan, Jiayi Mao, Xiao Mao, Xinkai Shu, Longhui Yin (July 31, 2025)
  * 
  * Compares:
- * 1. Dijkstra's Algorithm (1959) - O(m + n log n) - The classic baseline
- * 2. Modern SSSP (2025) - O(m log^(2/3) n) - First algorithm to break Dijkstra's bound
+ * 1. Dijkstra's Algorithm (1959) - O(m + n log n) - The classic baselin* 2. True Modern SSSP (2025) - O(m log^(2/3) n) - Shell-based implementation
  */
 public class DijkstraVsModernComparison {
     
@@ -21,13 +20,13 @@ public class DijkstraVsModernComparison {
         private String startNode;
         private String endNode;
         private DijkstraAlgorithm.Result dijkstraResult;
-        private ModernSSSPAlgorithm.Result modernResult;
+        private TrueModernSSSPAlgorithm.Result modernResult;
         private int graphNodes;
         private int graphEdges;
         
         public ComparisonResult(String datasetType, String startNode, String endNode,
                               DijkstraAlgorithm.Result dijkstraResult, 
-                              ModernSSSPAlgorithm.Result modernResult,
+                              TrueModernSSSPAlgorithm.Result modernResult,
                               int graphNodes, int graphEdges) {
             this.datasetType = datasetType;
             this.startNode = startNode;
@@ -43,7 +42,7 @@ public class DijkstraVsModernComparison {
         public String getStartNode() { return startNode; }
         public String getEndNode() { return endNode; }
         public DijkstraAlgorithm.Result getDijkstraResult() { return dijkstraResult; }
-        public ModernSSSPAlgorithm.Result getModernResult() { return modernResult; }
+        public TrueModernSSSPAlgorithm.Result getModernResult() { return modernResult; }
         public int getGraphNodes() { return graphNodes; }
         public int getGraphEdges() { return graphEdges; }
         
@@ -113,9 +112,9 @@ public class DijkstraVsModernComparison {
                             dijkstraResult.getMemoryUsedBytes(),
                             modernResult.getMemoryUsedBytes());
             
-            // Data structure operations (Modern SSSP specific)
-            System.out.printf("Advanced Data Structure Operations: %d%n",
-                            modernResult.getDataStructureOperations());
+            // Shell processing (True Modern SSSP specific)
+            System.out.printf("Shells Processed: %d%n",
+                            modernResult.getShellsProcessed());
         }
         
         /**
@@ -132,7 +131,7 @@ public class DijkstraVsModernComparison {
                 dijkstraResult.getNodesExplored(), modernResult.getNodesExplored(),
                 dijkstraResult.getTotalDistance(), modernResult.getTotalDistance(),
                 dijkstraResult.getMemoryUsedBytes(), modernResult.getMemoryUsedBytes(),
-                modernResult.getDataStructureOperations());
+                modernResult.getShellsProcessed());
         }
     }
     
@@ -295,9 +294,9 @@ public class DijkstraVsModernComparison {
 
         System.gc();
 
-        System.out.print("  Running Modern SSSP Algorithm...");
+        System.out.print("  Running True Modern SSSP Algorithm (Shell-Based)...");
         long modernStart = System.currentTimeMillis();
-        ModernSSSPAlgorithm.Result modernResult = ModernSSSPAlgorithm.findShortestPath(graph, start, end);
+        TrueModernSSSPAlgorithm.Result modernResult = TrueModernSSSPAlgorithm.findShortestPath(graph, start, end);
         long modernTime = System.currentTimeMillis() - modernStart;
         System.out.println(" completed in " + modernTime + "ms");
 

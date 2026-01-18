@@ -203,7 +203,7 @@ public class ModernSSSPShowcaseComparison {
         long dijkstraTotal = 0;
         long modernTotal = 0;
         DijkstraAlgorithm.Result dijkstraResult = null;
-        ModernSSSPAlgorithm.Result modernResult = null;
+        TrueModernSSSPAlgorithm.Result modernResult = null;
 
         final int runs = 3; // Multiple runs for accuracy
 
@@ -222,7 +222,7 @@ public class ModernSSSPShowcaseComparison {
 
             // Run Modern SSSP
             startTime = System.nanoTime();
-            modernResult = ModernSSSPAlgorithm.findShortestPath(graph, start, end);
+            modernResult = TrueModernSSSPAlgorithm.findShortestPath(graph, start, end);
             long modernTime = System.nanoTime() - startTime;
             modernTotal += modernTime;
         }
@@ -291,7 +291,7 @@ public class ModernSSSPShowcaseComparison {
 
             writer.println("Dataset,StartNode,EndNode,Nodes,Edges,DijkstraTimeMs,ModernTimeMs," +
                           "DijkstraNodesExplored,ModernNodesExplored,DijkstraDistance,ModernDistance," +
-                          "DijkstraMemory,ModernMemory,ModernDataOps,Winner,SpeedupRatio");
+                          "DijkstraMemory,ModernMemory,ShellsProcessed,Winner,SpeedupRatio");
 
             int modernWins = 0;
             int totalTests = results.size();
@@ -314,7 +314,7 @@ public class ModernSSSPShowcaseComparison {
                     result.getModernResult().getTotalDistance(),
                     result.getDijkstraResult().getMemoryUsedBytes(),
                     result.getModernResult().getMemoryUsedBytes(),
-                    result.getModernResult().getDataStructureOperations(),
+                    result.getModernResult().getShellsProcessed(),
                     winner, speedupRatio);
             }
 

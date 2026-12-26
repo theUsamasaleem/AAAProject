@@ -1,0 +1,55 @@
+# Build artifacts
+bin/
+out/
+target/
+build/
+*.class
+
+# Generated data files
+*.csv
+!dijkstra_vs_modern_sssp_comparison.csv
+
+# IDE files - IntelliJ IDEA
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/dictionaries/
+.idea/shelf/
+.idea/copilot.data.migration.*.xml
+.idea/uiDesigner.xml
+.idea/dbnavigator.xml
+
+# IDE files - VS Code (not used)
+.vscode/
+
+# Module files (keep project .iml but ignore others)
+*.iml
+!AAAProject.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.swp
+*.swo
+*~
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Backup files
+*.bak
+*.backup
